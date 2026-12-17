@@ -36,7 +36,8 @@ class FetchErrorUtilTest {
         assertEquals(other, FetchErrorUtil.enhance(other, hint))
 
         assertEquals(other, FetchErrorUtil.enhance(other, null))
-        assertEquals(other, FetchErrorUtil.enhance("", hint))
+        // a blank message stays blank, it is returned unchanged rather than turned into the hint
+        assertEquals("", FetchErrorUtil.enhance("", hint))
     }
 
     @Test

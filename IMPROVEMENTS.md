@@ -5,9 +5,9 @@ Everything below is additive: default behaviour stays the same unless a new sett
 
 ## Identity
 
-- Application id changed to `com.deniscerri.ytdl.w50`, so it installs next to the original app
-- Version code offset by `+500000` and version name suffixed with `-w50` (e.g. `1.9.1.1-w50`)
-- App label renamed to *YTDLnis W50*; APK output names use the `YTDLnis-W50-` prefix
+- Application id changed to `com.clonew50.ytdl`, so it installs next to the original app
+- Version code offset by `+500000` and version name suffixed with `-clonew50` (e.g. `1.9.1.1-clonew50`)
+- App label renamed to *clonew50*; APK output names use the `clonew50-` prefix
 
 ## Features
 
@@ -83,6 +83,24 @@ W50 adds `--extractor-args youtube:player_skip=webpage` to every metadata fetch 
 and the download card alike) through *Settings → Downloading → Fast metadata fetching*
 (default on). Turn it off if a video ever reports missing formats.
 
+The remaining cost of a metadata fetch is the JavaScript runtime that has to decrypt YouTube's
+player signature. The app orders `--js-runtimes` node → deno → quickjs, so the bundled QuickJS is
+only used when neither NodeJS nor Deno is installed, and it is by far the slowest of the three
+(upstream issue #1088, 54-81s vs 17-20s). The *Fast metadata fetching* summary therefore tells the
+user to install the NodeJS package from *More → Packages*, which the ytdlnis maintainer names as
+the fix for the same complaint.
+
+### Fetch failures that come from throttling, not cookies
+
+YouTube's guest session (no cookies) is capped at roughly 300 videos per hour by connection
+reputation, and answers with `Sign in to confirm you're not a bot`, `HTTP Error 403` or
+`This content isn't available`. Those bare messages look like a missing-cookies problem and are not
+fixable by adding cookies alone (an exhausted guest budget resets on its own). W50 detects those
+failures and appends the documented troubleshooting order to the error the app shows:
+install a JS runtime (More → Packages → NodeJS), add cookies (More → Settings → Cookies),
+change the player client, or switch network / turn off the VPN. Unrelated errors keep their
+original message.
+
 ## Fixes
 
 - `FileUtil.convertFileSize` crashed with `ArrayIndexOutOfBoundsException` on files past 1 TB
@@ -111,6 +129,8 @@ New plain-JVM unit tests, no device needed:
   worth remembering, near-end reset, unknown duration)
 - `DownloadStallUtilTest` — the stall watchdog timing (limit conversion, disabled by 0,
   fresh output protects the download)
+- `FetchErrorUtilTest` — which fetch failures are throttling/cookie-shaped and get the
+  troubleshooting hint appended (and which unrelated errors never do)
   standalone audio) and what stays with an external app
 
 Run with `./gradlew :app:testGithubDebugUnitTest`.

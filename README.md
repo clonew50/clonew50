@@ -1,11 +1,12 @@
 <h1 align="center">
 	<img src="fastlane/metadata/android/en-US/images/icon.png" width="25%" /> <br>
-	YTDLnis W50
+	clonew50
 </h1>
 
-> **Fork notice.** This is a modified build of [deniscerri/ytdlnis](https://github.com/deniscerri/ytdlnis),
-> rebranded *YTDLnis W50* and shipped alongside its own set of fixes. All credit for the original app
-> goes to Denis Cerri. See [IMPROVEMENTS.md](IMPROVEMENTS.md) for the complete list of changes over upstream.
+> **Fork notice.** This is a personal build of [deniscerri/ytdlnis](https://github.com/deniscerri/ytdlnis),
+> rebranded *clonew50* (`com.clonew50.ytdl`) with its own set of features, fixes and docs. All credit for
+> the original app goes to Denis Cerri. See [IMPROVEMENTS.md](IMPROVEMENTS.md) for the complete list of
+> changes over upstream.
 
 <div align="center">
 	English
