@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <item name="grouped_list_background" type="id" />
+    <item name="press_anim_attached" type="id" />
+    <item name="build_in_animated" type="id" />
 </resources>

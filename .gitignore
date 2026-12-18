@@ -11,3 +11,7 @@
 *.png
 app/src/main/jniLibs
 .kotlin
+
+# clonew50: keep launcher icon bitmaps in the repo
+!/app/src/main/res/**/*.png
+!/app/src/main/ic_launcher-playstore.png

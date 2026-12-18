@@ -72,6 +72,7 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/search_suggestions_recycler"
+                android:layoutAnimation="@anim/layout_animation_fall_down"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
@@ -87,6 +88,7 @@
         <androidx.recyclerview.widget.RecyclerView
             android:layout_width="match_parent"
             android:id="@+id/recyclerViewHome"
+            android:layoutAnimation="@anim/layout_animation_fall_down"
             android:orientation="vertical"
             android:layout_height="wrap_content"
             android:scrollbars="none"

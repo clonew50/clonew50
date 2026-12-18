@@ -135,6 +135,22 @@ New plain-JVM unit tests, no device needed:
 
 Run with `./gradlew :app:testGithubDebugUnitTest`.
 
+## Motion and identity
+
+- **Press feedback everywhere**: `AnimationUtil.applyPressAnimations` walks the view tree at app start,
+  in every fragment and in each list adapter bind, giving every clickable control a spring scale-down on
+  touch and a bounce back on release (gesture views, sliders, players and scroll containers are skipped).
+- **Element-by-element build-in**: `AnimationUtil.staggerChildrenIn` fades and rises a screen's elements
+  one after another when the fragment appears (Home, History, Queue, Active downloads, Settings shell),
+  and the home floating buttons pop in with an overshoot.
+- **Lists animate as they fill**: the main RecyclerViews use `@anim/layout_animation_fall_down`, so rows
+  cascade in when data arrives.
+- **Navigation transitions**: all 30 navigation actions in `nav_graph.xml` use the nav_* enter/exit/pop
+  animations, and the splash screen icon zooms and fades into the UI on launch.
+- **New identity**: the launcher icon is an original AI-generated bitmap (default red, plus blue, green,
+  dark and light variants), wired as the adaptive-icon background with the old vector glyph kept as the
+  monochrome layer for themed icons; legacy PNG mipmaps cover API 24/25.
+
 ## Notes
 
 - Package name references in the app are already dynamic (`packageName` / `${applicationId}`),
