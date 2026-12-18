@@ -30,6 +30,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.R
 import com.clonew50.ytdl.database.models.DownloadItem
 import com.clonew50.ytdl.database.repository.DownloadRepository
@@ -101,6 +102,7 @@ class ErroredDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickL
         erroredRecyclerView = view.findViewById(R.id.download_recyclerview)
         erroredRecyclerView.forceFastScrollMode()
         erroredRecyclerView.adapter = adapter
+        AnimationUtil.installListEntrance(erroredRecyclerView)
         DragSelectTouchListener.attach(erroredRecyclerView)
         erroredRecyclerView.enableFastScroll()
         preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())

@@ -3,4 +3,6 @@
     <item name="grouped_list_background" type="id" />
     <item name="press_anim_attached" type="id" />
     <item name="build_in_animated" type="id" />
+    <item name="pop_in_animated" type="id" />
+    <item name="list_entrance_installed" type="id" />
 </resources>

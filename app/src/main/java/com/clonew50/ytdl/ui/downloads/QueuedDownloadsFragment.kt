@@ -99,6 +99,7 @@ class QueuedDownloadsFragment : Fragment(), QueuedDownloadAdapter.OnItemClickLis
         queuedRecyclerView = view.findViewById(R.id.download_recyclerview)
         queuedRecyclerView.forceFastScrollMode()
         queuedRecyclerView.adapter = adapter
+        AnimationUtil.installListEntrance(queuedRecyclerView)
         queuedRecyclerView.enableFastScroll()
         itemTouchHelper.attachToRecyclerView(queuedRecyclerView)
 

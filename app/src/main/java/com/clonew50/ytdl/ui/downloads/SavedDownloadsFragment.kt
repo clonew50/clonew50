@@ -29,6 +29,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.R
 import com.clonew50.ytdl.database.models.DownloadItem
 import com.clonew50.ytdl.database.repository.DownloadRepository
@@ -101,6 +102,7 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
         savedRecyclerView.forceFastScrollMode()
         savedRecyclerView.enableFastScroll()
         savedRecyclerView.adapter = adapter
+        AnimationUtil.installListEntrance(savedRecyclerView)
         DragSelectTouchListener.attach(savedRecyclerView)
         preferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
         if (preferences.getStringSet("swipe_gesture", requireContext().resources.getStringArray(R.array.swipe_gestures_values).toSet())!!.toList().contains("saved")){

@@ -145,6 +145,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         noResults.isVisible = false
         historyViewModel = ViewModelProvider(this)[HistoryViewModel::class.java]
         recyclerView.adapter = historyAdapter
+        AnimationUtil.installListEntrance(recyclerView)
         DragSelectTouchListener.attach(recyclerView)
 
         lifecycleScope.launch {

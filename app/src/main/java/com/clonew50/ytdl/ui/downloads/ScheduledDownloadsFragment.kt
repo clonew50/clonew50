@@ -29,6 +29,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.R
 import com.clonew50.ytdl.database.models.DownloadItem
 import com.clonew50.ytdl.database.repository.DownloadRepository
@@ -97,6 +98,7 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
         scheduledRecyclerView = view.findViewById(R.id.download_recyclerview)
         scheduledRecyclerView.forceFastScrollMode()
         scheduledRecyclerView.adapter = adapter
+        AnimationUtil.installListEntrance(scheduledRecyclerView)
         DragSelectTouchListener.attach(scheduledRecyclerView)
         scheduledRecyclerView.enableFastScroll()
         if (preferences.getStringSet("swipe_gesture", requireContext().resources.getStringArray(R.array.swipe_gestures_values).toSet())!!.toList().contains("scheduled")){

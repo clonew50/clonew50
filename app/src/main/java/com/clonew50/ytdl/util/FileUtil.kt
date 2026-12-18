@@ -219,7 +219,8 @@ object FileUtil {
         if (isForeignProvider(destDir)) {
             return moveToProvider(originDir, context, destDir, keepCache, progress)
         }
-        return withContext(Dispatchers.Main){
+        // w50: move/copy on IO; a multi-GB 4K file must never be copied on the main thread
+        return withContext(Dispatchers.IO){
             val fileList = mutableListOf<String>()
             val dir = File(formatPath(destDir))
             if (!dir.exists()) dir.mkdirs()

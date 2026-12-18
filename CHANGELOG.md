@@ -1,5 +1,12 @@
 # YTDLnis Changelog
 
+> # 1.9.1.2-clonew50 (2026-12)
+
+# clonew50 fixes
+
+- **Animations no longer hang or get skipped**: press feedback animates its own `AnimatorSet` instead of cancelling every property animation on the view; build-in targets are staggered once (no parent+child double animation); cancelled/detached animations snap to their final alpha/position/scale; RecyclerView rows reset their press scale when recycled; list cascades are one-shot sequential (no random re-animation on Paging/scroll); Home FAB pop-ins wait until the buttons are actually visible.
+- **High-quality downloads no longer crash/ANR**: moving/copying the finished file from cache to Downloads runs on `Dispatchers.IO` instead of the main thread; download logs are capped at 200k chars; progress notifications are throttled to ~150 ms and live-log DB writes to ~2s instead of spawning one coroutine and DB write per yt-dlp/aria2c output line; stderr capture is capped.
+
 > # 1.9.1.1 (2026-11)
 
 # Hotfix

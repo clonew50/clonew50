@@ -90,8 +90,8 @@ Scroll containers, sliders, switches and players keep their own gestures.</sub>
 <td align="center">
 <img src="docs/animations/list-cascade.gif" width="240" alt="List cascade"><br>
 <b>3. Lists cascade in</b><br>
-<sub>Recycler rows use <code>@anim/layout_animation_fall_down</code>: 320 ms fall + fade,
-random order, 10% delay between rows.</sub>
+<sub>Rows fall + fade 320 ms in order, 8% stagger capped at 360 ms, and the cascade
+is played once when the first data arrives — later pages and scrolls never re-trigger it.</sub>
 </td>
 <td align="center">
 <img src="docs/animations/fab-pop-in.gif" width="240" alt="FAB pop-in"><br>
@@ -119,10 +119,10 @@ under it.</sub>
 
 | Piece | Entry point |
 |---|---|
-| Staggered build-in | `AnimationUtil.staggerChildrenIn(view)` in `onViewCreated` of Home, History, Queue, Active downloads and in `SettingsActivity` |
+| Staggered build-in | `AnimationUtil.staggerChildrenIn(view)` in `onViewCreated` of Home, History, Queue, Active downloads and in `SettingsActivity`; each element gets its own animator, FABs are left to pop-in |
 | Press feedback | `AnimationUtil.applyPressAnimations(...)` on the activity decor view, every fragment root and in all 26 list adapters |
-| FAB pop-in | `AnimationUtil.popIn(fab, delay)` for `copied_url_fab`, `download_all_fab`, `download_selected_fab` |
-| List cascade | `android:layoutAnimation="@anim/layout_animation_fall_down"` on the main RecyclerViews |
+| FAB pop-in | `AnimationUtil.popInWhenVisible(fab, delay)` for `copied_url_fab`, `download_all_fab`, `download_selected_fab` — pops when the FAB actually becomes visible |
+| List cascade | `AnimationUtil.installListEntrance(recyclerView)` (one-shot sequential cascade on the main RecyclerViews) |
 | Navigation | `app:enterAnim` / `exitAnim` / `popEnterAnim` / `popExitAnim` on every `<action>` in `nav_graph.xml` |
 | Splash | `installSplashScreen().setOnExitAnimationListener` in `MainActivity.onCreate` |
 | Bottom navigation | `AnimationUtil.animateIn(navigationBarView, 80L, 420L)` after the shell is laid out |

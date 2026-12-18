@@ -321,17 +321,15 @@ def anim_press():
 # 3. list cascade (layout_animation_fall_down: random order, 10% delay)
 # --------------------------------------------------------------------------- #
 def anim_cascade():
-    random.seed(7)
     rows = []
-    order = list(range(6))
-    random.shuffle(order)
     for i in range(6):
         layer = empty()
         d = ImageDraw.Draw(layer)
         card(d, 108 + i * 68, ["Video one", "Video two", "Video three",
                                "Video four", "Video five", "Video six"][i],
              "YouTube · just now", h=58)
-        rows.append((order.index(i) * 90, layer))
+        # sequential order, delay = 8% of 320 ms per row, capped at 360 ms (same as app)
+        rows.append((min(i * 0.08 * 320, 360), layer))
 
     frames = []
     total = 2400

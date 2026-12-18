@@ -77,6 +77,7 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
         activeRecyclerView = view.findViewById(R.id.download_recyclerview)
         activeRecyclerView.forceFastScrollMode()
         activeRecyclerView.adapter = activeDownloads
+        AnimationUtil.installListEntrance(activeRecyclerView)
         activeRecyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
 
         noResults = view.findViewById(R.id.no_results)

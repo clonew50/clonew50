@@ -258,7 +258,26 @@ class DownloadWorker(
                                 "URL: ${downloadItem.url}\n" +
                                 "Type: ${downloadItem.type}\n" +
                                 "Command:\n$commandString \n\n"
+                        // Bounded log buffer: high quality downloads (4K/8K merge, long ffmpeg output)
+                        // can print hundreds of thousands of progress lines. Keeping all of them plus
+                        // one coroutine per line was an OOM + main-thread jank source.
                         val logString = StringBuilder(initialLogDetails)
+                        val logLock = Any()
+                        var logTruncated = false
+                        fun appendLog(line: String) {
+                            val clean = line.replace("\r", " ").trimEnd()
+                            if (clean.isEmpty()) return
+                            synchronized(logLock) {
+                                if (logString.length + clean.length + 1 > MAX_DOWNLOAD_LOG_CHARS) {
+                                    if (!logTruncated) {
+                                        logString.append("\n... output truncated ...\n")
+                                        logTruncated = true
+                                    }
+                                } else {
+                                    logString.append(clean).append('\n')
+                                }
+                            }
+                        }
                         val logItem = LogItem(
                             0,
                             downloadItem.title.ifBlank { downloadItem.playlistTitle.ifEmpty { downloadItem.url } },
@@ -299,6 +318,10 @@ class DownloadWorker(
                             }
                         }
 
+                        // progress callbacks used to fire for every '\r' update, each launching a new
+                        // coroutine + DB write. Throttle UI notifications and live-log persistence.
+                        var lastUiPostAt = 0L
+                        var lastLogPersistAt = 0L
                         runCatching {
                             RuntimeManager.getInstance().destroyProcessById(downloadItem.id.toString())
 
@@ -309,25 +332,34 @@ class DownloadWorker(
                                 usingCacheDir = true
                             ) { progress, _, line ->
                                 lastOutputTime.set(System.currentTimeMillis())
-                                WorkerEventBus.post(
-                                    WorkerProgress(
-                                        progress.toInt(),
-                                        line,
-                                        downloadItem.id,
-                                        downloadItem.logID
+                                appendLog(line)
+
+                                val now = System.currentTimeMillis()
+                                val importantLine = line.startsWith("[") && !line.startsWith("[download]")
+                                if (importantLine || now - lastUiPostAt >= PROGRESS_UI_INTERVAL_MS) {
+                                    lastUiPostAt = now
+                                    WorkerEventBus.post(
+                                        WorkerProgress(
+                                            progress.toInt(),
+                                            line,
+                                            downloadItem.id,
+                                            downloadItem.logID
+                                        )
                                     )
-                                )
-                                val title: String = downloadItem.title.ifEmpty { downloadItem.url }
-                                notificationUtil.updateDownloadNotification(
-                                    downloadItem.id.toInt(),
-                                    line, progress.toInt(), 0, title,
-                                    NotificationUtil.Companion.DOWNLOAD_SERVICE_CHANNEL_ID
-                                )
-                                CoroutineScope(Dispatchers.IO).launch {
-                                    if (logDownloads) {
-                                        logRepo.update(line, logItem.id)
+                                    val title: String = downloadItem.title.ifEmpty { downloadItem.url }
+                                    notificationUtil.updateDownloadNotification(
+                                        downloadItem.id.toInt(),
+                                        line, progress.toInt(), 0, title,
+                                        NotificationUtil.Companion.DOWNLOAD_SERVICE_CHANNEL_ID
+                                    )
+                                }
+
+                                if (logDownloads && now - lastLogPersistAt >= LIVE_LOG_PERSIST_INTERVAL_MS) {
+                                    lastLogPersistAt = now
+                                    val snapshot = synchronized(logLock) { logString.toString() }
+                                    workerScope.launch {
+                                        logRepo.update(snapshot, logItem.id, true)
                                     }
-                                    logString.append("$line\n")
                                 }
                             }
                         }.onSuccess {
@@ -577,11 +609,12 @@ class DownloadWorker(
                                 FileUtil.deleteFile("${cachePath}/${infoJsonName}.info.json")
                             }
 
+                            appendLog(effectiveError.message ?: effectiveError.stackTraceToString())
+                            val failureLog = synchronized(logLock) { logString.toString() }
                             if (logDownloads) {
-                                logRepo.update(effectiveError.message ?: "", logItem.id)
+                                logRepo.update(failureLog, logItem.id, true)
                             } else {
-                                logString.append("${effectiveError.message ?: effectiveError.stackTraceToString()}\n")
-                                logItem.content = logString.toString()
+                                logItem.content = failureLog
                                 val logID = logRepo.insert(logItem)
                                 downloadItem.logID = logID
                             }
@@ -649,6 +682,9 @@ class DownloadWorker(
     companion object {
         val runningYTDLInstances: MutableList<Long> = mutableListOf()
         const val TAG = "DownloadWorker"
+        private const val MAX_DOWNLOAD_LOG_CHARS = 200_000
+        private const val PROGRESS_UI_INTERVAL_MS = 150L
+        private const val LIVE_LOG_PERSIST_INTERVAL_MS = 2000L
         private val downloadLock = Mutex()
     }
 

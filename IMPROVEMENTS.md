@@ -103,6 +103,15 @@ original message.
 
 ## Fixes
 
+- Animation hang / skip fixes: press feedback uses its own AnimatorSet instead of cancelling every
+  property animation on the view, each build-in element gets a single animator (parent containers are
+  no longer animated twice), cancelled/detached animations snap to their final alpha/translation/scale,
+  RecyclerView rows reset scale when recycled, the list cascade is one-shot, and Home FAB pop-ins wait
+  until the GONE buttons are actually shown.
+- High-quality download crash fixes: file moves/copies from cache to Downloads run on `Dispatchers.IO`
+  instead of the main thread (a multi-GB 4K file no longer blocks the UI), download logs are bounded to
+  200k chars with throttled UI updates and live-log writes instead of one coroutine + DB write per
+  yt-dlp output line, and stderr capture is bounded.
 - `FileUtil.convertFileSize` crashed with `ArrayIndexOutOfBoundsException` on files past 1 TB
   (`digitGroups` ran past the units array). The unit index is now clamped to TB.
 - Playlist items of non-YouTube sites (upstream issue #1490, "did not pass the filter error"):
@@ -143,8 +152,9 @@ Run with `./gradlew :app:testGithubDebugUnitTest`.
 - **Element-by-element build-in**: `AnimationUtil.staggerChildrenIn` fades and rises a screen's elements
   one after another when the fragment appears (Home, History, Queue, Active downloads, Settings shell),
   and the home floating buttons pop in with an overshoot.
-- **Lists animate as they fill**: the main RecyclerViews use `@anim/layout_animation_fall_down`, so rows
-  cascade in when data arrives.
+- **Lists animate as they fill**: `AnimationUtil.installListEntrance` plays a one-shot sequential
+  cascade (320 ms fall+fade, 8% stagger capped at 360 ms) when the first rows arrive, then removes the
+  controller so Paging updates and scrolling never re-trigger it.
 - **Navigation transitions**: all 30 navigation actions in `nav_graph.xml` use the nav_* enter/exit/pop
   animations, and the splash screen icon zooms and fades into the UI on launch.
 - **New identity**: the launcher icon is an original AI-generated bitmap (default red, plus blue, green,

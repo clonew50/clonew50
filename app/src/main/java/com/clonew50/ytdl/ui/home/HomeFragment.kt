@@ -377,12 +377,15 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         }
 
         // app open animation: build the screen element by element, add press feedback, pop the FABs in
+        // when they actually become visible (they start GONE, so animating them right here was skipped)
         view.post {
+            AnimationUtil.installListEntrance(recyclerView)
+            AnimationUtil.installListEntrance(searchSuggestionsRecyclerView)
             AnimationUtil.staggerChildrenIn(view)
             AnimationUtil.applyPressAnimations(view)
-            AnimationUtil.popIn(clipboardFab, 180L)
-            AnimationUtil.popIn(downloadAllFab, 260L)
-            AnimationUtil.popIn(downloadSelectedFab, 340L)
+            AnimationUtil.popInWhenVisible(clipboardFab, 180L)
+            AnimationUtil.popInWhenVisible(downloadAllFab, 260L)
+            AnimationUtil.popInWhenVisible(downloadSelectedFab, 340L)
         }
     }
 
