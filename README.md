@@ -62,6 +62,76 @@
 
 </div>
 
+## ✨ Animations
+
+clonew50 animates the whole interface: controls react to touch, screens build themselves
+element by element, lists cascade and navigation slides. Every preview below is rendered from
+the same timings that ship in the app — the renderer is
+[`docs/animations/generate_previews.py`](docs/animations/generate_previews.py), the runtime code
+is [`AnimationUtil.kt`](app/src/main/java/com/clonew50/ytdl/util/AnimationUtil.kt) and
+[`res/anim`](app/src/main/res/anim).
+
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="docs/animations/app-open-build-in.gif" width="240" alt="Element by element build-in"><br>
+<b>1. App open — the UI builds itself</b><br>
+<sub>Home, History, Queue, Active downloads and the Settings shell fade and rise in one after
+another: 24 dp rise, 380 ms, 45 ms stagger, FastOutSlowIn.</sub>
+</td>
+<td width="50%" align="center">
+<img src="docs/animations/press-feedback.gif" width="240" alt="Press feedback"><br>
+<b>2. Press feedback on everything</b><br>
+<sub>Every clickable view scales to 0.95 in 90 ms on touch and springs back in 160 ms.
+Scroll containers, sliders, switches and players keep their own gestures.</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+<img src="docs/animations/list-cascade.gif" width="240" alt="List cascade"><br>
+<b>3. Lists cascade in</b><br>
+<sub>Recycler rows use <code>@anim/layout_animation_fall_down</code>: 320 ms fall + fade,
+random order, 10% delay between rows.</sub>
+</td>
+<td align="center">
+<img src="docs/animations/fab-pop-in.gif" width="240" alt="FAB pop-in"><br>
+<b>4. Floating buttons pop in</b><br>
+<sub>The Home FABs scale from 0 with an overshoot in 380 ms at 180/260/340 ms offsets.</sub>
+</td>
+</tr>
+<tr>
+<td align="center">
+<img src="docs/animations/navigation-transition.gif" width="240" alt="Navigation transition"><br>
+<b>5. Navigation slides</b><br>
+<sub>All 30 navigation actions: enter slides 6% from the right + fade (260 ms), exit fades
+(180 ms), pop reverses it (240 ms).</sub>
+</td>
+<td align="center">
+<img src="docs/animations/splash-exit.gif" width="240" alt="Splash exit"><br>
+<b>6. Splash hands over to the app</b><br>
+<sub>The launch icon scales to 2.2× and fades over 420 ms while the first screen builds
+under it.</sub>
+</td>
+</tr>
+</table>
+
+### Where each animation is wired
+
+| Piece | Entry point |
+|---|---|
+| Staggered build-in | `AnimationUtil.staggerChildrenIn(view)` in `onViewCreated` of Home, History, Queue, Active downloads and in `SettingsActivity` |
+| Press feedback | `AnimationUtil.applyPressAnimations(...)` on the activity decor view, every fragment root and in all 26 list adapters |
+| FAB pop-in | `AnimationUtil.popIn(fab, delay)` for `copied_url_fab`, `download_all_fab`, `download_selected_fab` |
+| List cascade | `android:layoutAnimation="@anim/layout_animation_fall_down"` on the main RecyclerViews |
+| Navigation | `app:enterAnim` / `exitAnim` / `popEnterAnim` / `popExitAnim` on every `<action>` in `nav_graph.xml` |
+| Splash | `installSplashScreen().setOnExitAnimationListener` in `MainActivity.onCreate` |
+| Bottom navigation | `AnimationUtil.animateIn(navigationBarView, 80L, 420L)` after the shell is laid out |
+
+Want to tweak the feel? Every duration and offset is a constant in
+[`AnimationUtil.kt`](app/src/main/java/com/clonew50/ytdl/util/AnimationUtil.kt) or a value in
+[`res/anim`](app/src/main/res/anim); the previews can be regenerated with
+`python3 docs/animations/generate_previews.py`.
+
 ## 💡 Features
 
 ### ⬇️ Downloading
