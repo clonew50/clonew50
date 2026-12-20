@@ -109,7 +109,7 @@ is played once when the first data arrives — later pages and scrolls never re-
 <td align="center">
 <img src="docs/animations/splash-exit.gif" width="240" alt="Splash exit"><br>
 <b>6. Splash hands over to the app</b><br>
-<sub>The launch icon scales to 2.2× and fades over 420 ms while the first screen builds
+<sub>The launch icon scales to 2.0× and fades over 320 ms while the first screen builds
 under it.</sub>
 </td>
 </tr>
@@ -125,7 +125,8 @@ under it.</sub>
 | List cascade | `AnimationUtil.installListEntrance(recyclerView)` (one-shot sequential cascade on the main RecyclerViews) |
 | Navigation | `app:enterAnim` / `exitAnim` / `popEnterAnim` / `popExitAnim` on every `<action>` in `nav_graph.xml` |
 | Splash | `installSplashScreen().setOnExitAnimationListener` in `MainActivity.onCreate` |
-| Bottom navigation | `AnimationUtil.animateIn(navigationBarView, 80L, 420L)` after the shell is laid out |
+| Bottom navigation | `AnimationUtil.animateIn(navigationBarView, 220L, 380L)` — slides up behind the splash so it arrives with the rest of the build-in |
+| Empty state pop-in | `AnimationUtil.popInWhenVisible(noResults)` on the "no results" panel in History, Queue, Active, Cancelled, Errored, Saved and Scheduled — overshoot reveal instead of just appearing |
 
 Want to tweak the feel? Every duration and offset is a constant in
 [`AnimationUtil.kt`](app/src/main/java/com/clonew50/ytdl/util/AnimationUtil.kt) or a value in
