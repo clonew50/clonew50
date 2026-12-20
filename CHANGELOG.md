@@ -1,5 +1,15 @@
 # YTDLnis Changelog
 
+> # 1.9.1.3-clonew50 (2026-12)
+
+# clonew50 motion & smoothness pass
+
+- **The app-open build-in is visible again**: the splash lifts after 320 ms and the element-by-element build-in starts right behind it, so the UI visibly assembles itself on launch.
+- **Fixed the heavy lag**: aria2c progress lines were bypassing the update throttle (they also start with `[`), so the UI and notifications were being updated per output line; progress noise is now filtered everywhere. The live log keeps only meaningful lines and is persisted with a direct DB write — no more re-reading and regex-scanning a 200 KB blob every 2 seconds.
+- **Empty states pop in**: the "no results" panel in History, Queue, Active, Cancelled, Errored, Saved and Scheduled pops in with a gentle overshoot instead of just appearing.
+- **Rounder shapes**: cards, menus and sheets use softer corners (24/32 dp) on top of Material 3 Expressive.
+- Bottom navigation slides in together with the rest of the build-in; splash icon zoom is quicker (320 ms).
+
 > # 1.9.1.2-clonew50 (2026-12)
 
 # clonew50 fixes

@@ -99,6 +99,8 @@ class ErroredDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickL
             )
 
         noResults = view.findViewById(R.id.no_results)
+        // w50: empty state pops in with a gentle overshoot instead of just appearing
+        AnimationUtil.popInWhenVisible(noResults)
         erroredRecyclerView = view.findViewById(R.id.download_recyclerview)
         erroredRecyclerView.forceFastScrollMode()
         erroredRecyclerView.adapter = adapter

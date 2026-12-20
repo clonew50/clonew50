@@ -267,6 +267,10 @@ class DownloadWorker(
                         fun appendLog(line: String) {
                             val clean = line.replace("\r", " ").trimEnd()
                             if (clean.isEmpty()) return
+                            // drop progress chatter so the live log stays tiny: without this a 4K
+                            // download fills the 200k buffer with %-lines in minutes and every
+                            // 2s persist pushes a 200KB blob through SQLite
+                            if (isProgressNoise(clean)) return
                             synchronized(logLock) {
                                 if (logString.length + clean.length + 1 > MAX_DOWNLOAD_LOG_CHARS) {
                                     if (!logTruncated) {
@@ -335,7 +339,10 @@ class DownloadWorker(
                                 appendLog(line)
 
                                 val now = System.currentTimeMillis()
-                                val importantLine = line.startsWith("[") && !line.startsWith("[download]")
+                                // aria2c progress lines also start with '[' - they must not bypass
+                                // the throttle or UI/notifications update per line again
+                                val importantLine = !isProgressNoise(line) &&
+                                    line.startsWith("[") && !line.startsWith("[download]")
                                 if (importantLine || now - lastUiPostAt >= PROGRESS_UI_INTERVAL_MS) {
                                     lastUiPostAt = now
                                     WorkerEventBus.post(
@@ -358,7 +365,7 @@ class DownloadWorker(
                                     lastLogPersistAt = now
                                     val snapshot = synchronized(logLock) { logString.toString() }
                                     workerScope.launch {
-                                        logRepo.update(snapshot, logItem.id, true)
+                                        logRepo.updateContent(snapshot, logItem.id)
                                     }
                                 }
                             }
@@ -484,11 +491,12 @@ class DownloadWorker(
                                 if (moveFailed) {
                                     val message = "Could not move the downloaded file to ${FileUtil.formatPath(downloadLocation)}. It was kept in the app cache.\n${moveError?.message ?: ""}".trim()
                                     Log.e(TAG, message, moveError)
+                                    appendLog(message)
+                                    val moveFailLog = synchronized(logLock) { logString.toString() }
                                     if (logDownloads) {
-                                        logRepo.update(message, logItem.id)
+                                        logRepo.updateContent(moveFailLog, logItem.id)
                                     } else {
-                                        logString.append("$message\n")
-                                        logItem.content = logString.toString()
+                                        logItem.content = moveFailLog
                                         downloadItem.logID = logRepo.insert(logItem)
                                     }
                                     FileUtil.deleteConfigFiles(request)
@@ -584,7 +592,7 @@ class DownloadWorker(
                                 dao.delete(downloadItem.id)
 
                                 if (logDownloads) {
-                                    logRepo.update(initialLogDetails + it.out, logItem.id, true)
+                                    logRepo.updateContent(initialLogDetails + it.out, logItem.id)
                                 }
                             }
 
@@ -612,7 +620,7 @@ class DownloadWorker(
                             appendLog(effectiveError.message ?: effectiveError.stackTraceToString())
                             val failureLog = synchronized(logLock) { logString.toString() }
                             if (logDownloads) {
-                                logRepo.update(failureLog, logItem.id, true)
+                                logRepo.updateContent(failureLog, logItem.id)
                             } else {
                                 logItem.content = failureLog
                                 val logID = logRepo.insert(logItem)
@@ -685,6 +693,15 @@ class DownloadWorker(
         private const val MAX_DOWNLOAD_LOG_CHARS = 200_000
         private const val PROGRESS_UI_INTERVAL_MS = 150L
         private const val LIVE_LOG_PERSIST_INTERVAL_MS = 2000L
+        // yt-dlp "[download]  12.3% ..." (keep 100% + letter lines), aria2c ") CN:" and
+        // ffmpeg "size=/frame=" lines are pure progress noise
+        private val finishingProgressRegex = Regex("\\[download]\\h+(100%|[a-zA-Z])")
+        private fun isProgressNoise(line: String): Boolean {
+            if (line.startsWith("[download]") && !finishingProgressRegex.containsMatchIn(line)) return true
+            if (line.contains(") CN:")) return true
+            if (line.startsWith("size=") || line.startsWith("frame=")) return true
+            return false
+        }
         private val downloadLock = Mutex()
     }
 

@@ -381,7 +381,9 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
         view.post {
             AnimationUtil.installListEntrance(recyclerView)
             AnimationUtil.installListEntrance(searchSuggestionsRecyclerView)
-            AnimationUtil.staggerChildrenIn(view)
+            // base delay keeps the build-in behind the splash (which lifts ~320ms after the
+            // first frame) so the user actually sees the UI assemble itself
+            AnimationUtil.staggerChildrenIn(view, baseDelayMs = 260L, staggerMs = 40L, durationMs = 340L)
             AnimationUtil.applyPressAnimations(view)
             AnimationUtil.popInWhenVisible(clipboardFab, 180L)
             AnimationUtil.popInWhenVisible(downloadAllFab, 260L)

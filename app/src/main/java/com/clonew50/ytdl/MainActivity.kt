@@ -107,9 +107,9 @@ class MainActivity : BaseActivity() {
             installSplashScreen().setOnExitAnimationListener { splashProvider ->
                 splashProvider.iconView?.animate()
                     ?.alpha(0f)
-                    ?.scaleX(2.2f)
-                    ?.scaleY(2.2f)
-                    ?.setDuration(420L)
+                    ?.scaleX(2.0f)
+                    ?.scaleY(2.0f)
+                    ?.setDuration(320L)
                     ?.withEndAction { splashProvider.remove() }
                     ?.start()
             }
@@ -322,7 +322,7 @@ class MainActivity : BaseActivity() {
         // press feedback on every control of the shell + slide-in of the bottom navigation bar
         window.decorView.post {
             AnimationUtil.applyPressAnimations(window.decorView)
-            navigationBarView?.let { AnimationUtil.animateIn(it, delayMs = 80L, durationMs = 420L) }
+            navigationBarView?.let { AnimationUtil.animateIn(it, delayMs = 220L, durationMs = 380L) }
         }
     }
     override fun onSaveInstanceState(savedInstanceState: Bundle) {

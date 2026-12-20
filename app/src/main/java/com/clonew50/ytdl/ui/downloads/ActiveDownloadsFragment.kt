@@ -81,6 +81,8 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
         activeRecyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
 
         noResults = view.findViewById(R.id.no_results)
+        // w50: empty state pops in with a gentle overshoot instead of just appearing
+        AnimationUtil.popInWhenVisible(noResults)
 
         downloadViewModel.pausedAllDownloads.observe(viewLifecycleOwner) { value ->
             if (value == DownloadViewModel.PausedAllDownloadsState.PAUSE || value == DownloadViewModel.PausedAllDownloadsState.RESUME) {

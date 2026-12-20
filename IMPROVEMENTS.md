@@ -112,6 +112,12 @@ original message.
   instead of the main thread (a multi-GB 4K file no longer blocks the UI), download logs are bounded to
   200k chars with throttled UI updates and live-log writes instead of one coroutine + DB write per
   yt-dlp output line, and stderr capture is bounded.
+- Smoothness pass (1.9.1.3): aria2c/ffmpeg progress lines no longer bypass the update throttle, progress
+  noise is dropped from the live log before it is ever stored, and the log is persisted with a direct
+  SQLite write (`LogRepository.updateContent`) instead of the dedup/regex read-modify-write path.
+- Launch feel (1.9.1.3): the splash lifts after 320 ms and the home build-in starts behind it so the
+  element-by-element entrance is actually visible; the bottom navigation slides in with it; empty-state
+  panels pop in with an overshoot; cards/menus/sheets use rounder 24/32 dp shapes.
 - `FileUtil.convertFileSize` crashed with `ArrayIndexOutOfBoundsException` on files past 1 TB
   (`digitGroups` ran past the units array). The unit index is now clamped to TB.
 - Playlist items of non-YouTube sites (upstream issue #1490, "did not pass the filter error"):

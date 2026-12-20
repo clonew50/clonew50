@@ -98,6 +98,8 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
             )
 
         noResults = view.findViewById(R.id.no_results)
+        // w50: empty state pops in with a gentle overshoot instead of just appearing
+        AnimationUtil.popInWhenVisible(noResults)
         savedRecyclerView = view.findViewById(R.id.download_recyclerview)
         savedRecyclerView.forceFastScrollMode()
         savedRecyclerView.enableFastScroll()

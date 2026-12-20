@@ -116,6 +116,8 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
         layoutinflater = LayoutInflater.from(context)
         topAppBar = view.findViewById(R.id.history_toolbar)
         noResults = view.findViewById(R.id.no_results)
+        // w50: empty state pops in with a gentle overshoot instead of just appearing
+        AnimationUtil.popInWhenVisible(noResults)
         selectionChips = view.findViewById(R.id.history_selection_chips)
         uiHandler = Handler(Looper.getMainLooper())
         sortChip = view.findViewById(R.id.sortChip)

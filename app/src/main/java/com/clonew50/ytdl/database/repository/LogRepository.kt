@@ -43,4 +43,15 @@ class LogRepository(private val logDao: LogDao) {
         }
     }
 
+    /**
+     * Writes the log content as-is. The live download log is already assembled (and noise-filtered)
+     * in the worker, so routing it through LogDao.updateLog's dedup/regex pass only burned CPU and
+     * re-read the whole blob from SQLite on every persist.
+     */
+    suspend fun updateContent(content: String, id: Long){
+        kotlin.runCatching {
+            logDao.updateLogContent(content, id)
+        }
+    }
+
 }

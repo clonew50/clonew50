@@ -95,6 +95,8 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
             )
 
         noResults = view.findViewById(R.id.no_results)
+        // w50: empty state pops in with a gentle overshoot instead of just appearing
+        AnimationUtil.popInWhenVisible(noResults)
         scheduledRecyclerView = view.findViewById(R.id.download_recyclerview)
         scheduledRecyclerView.forceFastScrollMode()
         scheduledRecyclerView.adapter = adapter

@@ -8,6 +8,9 @@
         <!-- keep the wallpaper ("Default") palette identical to plain Material 3 -->
         <item name="dynamicColorThemeOverlay">@style/ThemeOverlay.Material3.DynamicColors.Light</item>
         <item name="dialogCornerRadius">28dp</item>
+        <!-- rounder cards, sheets and menus: medium 24dp / large 32dp instead of the stock 16/28 -->
+        <item name="shapeAppearanceMediumComponent">@style/ShapeAppearance.App.MediumComponent</item>
+        <item name="shapeAppearanceLargeComponent">@style/ShapeAppearance.App.LargeComponent</item>
         <item name="windowActionModeOverlay">true</item>
         <item name="actionBarTheme">@style/ThemeOverlay.Material3.Light</item>
         <item name="android:windowLightNavigationBar" tools:ignore="NewApi">true</item>
