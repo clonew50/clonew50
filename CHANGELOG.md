@@ -1,5 +1,18 @@
 # YTDLnis Changelog
 
+> # 1.9.1.4-clonew50 (2026-12)
+
+# clonew50 fixes
+
+- **YouTube Music audio download crash fixed**: the "also download as audio" path
+  (`getAlsoAudioDownloadItem` in the download sheet) cast every fragment that started in the
+  ViewPager2 to `DownloadAudioFragment`. When the video tab was active, the first fragment to
+  start was `DownloadVideoFragment` → `ClassCastException` → app crash. The lifecycle callback now
+  ignores non-audio fragments, so it only runs for the audio fragment; the audio format selection
+  no longer throws when the list is empty.
+- **Search expands to more sites**: re-enabled the Niconico, Yahoo and Google Video search engines
+  (they were commented out) so the search chips and the settings list offer 11 engines instead of 8.
+
 > # 1.9.1.3-clonew50 (2026-12)
 
 # clonew50 motion & smoothness pass

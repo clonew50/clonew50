@@ -647,11 +647,18 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
                 FragmentManager.FragmentLifecycleCallbacks() {
 
                 override fun onFragmentStarted(fm: FragmentManager, f: Fragment) {
+                    // w50: this callback fires for EVERY fragment the ViewPager2 starts, not just the
+                    // audio one. Casting straight to DownloadAudioFragment crashed with
+                    // ClassCastException when the video/command fragment started first (which happens
+                    // while the sheet is sitting on the video tab). Only act on the audio fragment.
+                    if (f !is DownloadAudioFragment) return
                     fragmentManager?.unregisterFragmentLifecycleCallbacks(this)
-                    val ff = (f as DownloadAudioFragment)
-                    ff.requireView().post {
-                        ff.updateSelectedAudioFormat(getDownloadItem(1).videoPreferences.audioFormatIDs.first())
-                        finished(ff.downloadItem)
+                    f.requireView().post {
+                        val audioFormatIDs = getDownloadItem(1).videoPreferences.audioFormatIDs
+                        if (audioFormatIDs.isNotEmpty()) {
+                            f.updateSelectedAudioFormat(audioFormatIDs.first())
+                        }
+                        finished(f.downloadItem)
                     }
                     super.onFragmentStarted(fm, f)
                 }

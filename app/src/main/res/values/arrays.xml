@@ -167,12 +167,12 @@
         <item>YouTube Music</item>
         <item>Soundcloud</item>
         <item>Bilibili</item>
-<!--        <item>Nico video</item>-->
+        <item>Niconico</item>
         <item>PRX Series</item>
         <item>PRX Stories</item>
         <item>Rokfin</item>
-<!--        <item>Yahoo screen</item>-->
-<!--        <item>Google Video</item>-->
+        <item>Yahoo</item>
+        <item>Google Video</item>
         <item>Netverse</item>
     </array>
 
@@ -181,12 +181,12 @@
         <item>ytsearchmusic</item>
         <item>scsearch</item>
         <item>bilisearch</item>
-<!--        <item>nicosearch</item>-->
+        <item>nicosearch</item>
         <item>prxseries</item>
         <item>prxstories</item>
         <item>rkfnsearch</item>
-<!--        <item>yvsearch</item>-->
-<!--        <item>gvsearch</item>-->
+        <item>yvsearch</item>
+        <item>gvsearch</item>
         <item>netsearch</item>
     </array>
 
