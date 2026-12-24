@@ -634,15 +634,16 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
     }
 
     private fun getAlsoAudioDownloadItem(finished: (it: DownloadItem) -> Unit) {
-        try {
-            val ff = fragmentAdapter.fragments[0] as DownloadAudioFragment
-            getDownloadItem(1).videoPreferences.audioFormatIDs.apply {
-                if (this.isNotEmpty()) {
-                    ff.updateSelectedAudioFormat(this.first())
-                }
-            }
-            finished(ff.downloadItem)
-        }catch (e: Exception){
+        // w50: every fragment in this sheet holds `downloadItem` as a lateinit var that is
+        // assigned asynchronously inside onViewCreated (Dispatchers.IO coroutine). Reading
+        // the audio fragment's own item, or the video fragment's chosen audio format via
+        // getDownloadItem(1), too early throws UninitializedPropertyAccessException and
+        // crashes the whole download flow. Deliver the extra audio item only once the audio
+        // fragment's item actually exists, then copy the format.
+        val ff = runCatching { fragmentAdapter.fragments[0] as DownloadAudioFragment }.getOrNull()
+        if (ff != null) {
+            deliverAlsoAudioItemWhenReady(ff, finished, 0)
+        }else{
             val fragmentLifecycleCallback = object:
                 FragmentManager.FragmentLifecycleCallbacks() {
 
@@ -653,13 +654,7 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
                     // while the sheet is sitting on the video tab). Only act on the audio fragment.
                     if (f !is DownloadAudioFragment) return
                     fragmentManager?.unregisterFragmentLifecycleCallbacks(this)
-                    f.requireView().post {
-                        val audioFormatIDs = getDownloadItem(1).videoPreferences.audioFormatIDs
-                        if (audioFormatIDs.isNotEmpty()) {
-                            f.updateSelectedAudioFormat(audioFormatIDs.first())
-                        }
-                        finished(f.downloadItem)
-                    }
+                    f.requireView().post { deliverAlsoAudioItemWhenReady(f, finished, 0) }
                     super.onFragmentStarted(fm, f)
                 }
 
@@ -669,6 +664,22 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
             fragmentManager?.registerFragmentLifecycleCallbacks(fragmentLifecycleCallback, true)
             viewPager2.setCurrentItem(0, true)
         }
+    }
+
+    private fun deliverAlsoAudioItemWhenReady(ff: DownloadAudioFragment, finished: (it: DownloadItem) -> Unit, attempt: Int) {
+        val view = ff.view ?: return
+        if (runCatching { ff.downloadItem }.getOrNull() == null) {
+            // the item is still being built by the fragment's onViewCreated coroutine
+            if (attempt < 30) view.postDelayed({ deliverAlsoAudioItemWhenReady(ff, finished, attempt + 1) }, 100)
+            return
+        }
+        // copy the audio track the user picked in the video tab (best-effort: the video
+        // fragment's item may still be initializing or the tab may not exist)
+        val audioFormatIDs = runCatching { getDownloadItem(1).videoPreferences.audioFormatIDs }.getOrDefault(emptyList())
+        if (audioFormatIDs.isNotEmpty()) {
+            runCatching { ff.updateSelectedAudioFormat(audioFormatIDs.first()) }
+        }
+        runCatching { finished(ff.downloadItem) }
     }
 
     private fun initUpdateData() {

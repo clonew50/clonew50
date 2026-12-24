@@ -1,5 +1,18 @@
 # YTDLnis Changelog
 
+> # 1.9.1.5-clonew50 (2026-12)
+
+# clonew50 fixes
+
+- **"Also download as audio" lateinit crash fixed**: every fragment in the download sheet holds
+  `downloadItem` as a `lateinit var` assigned asynchronously inside a coroutine (`Dispatchers.IO`)
+  in `onViewCreated`. The sheet's "also audio" path read the audio fragment's own item and the
+  video tab's chosen audio format (via `getDownloadItem(1)`) before that coroutine had finished →
+  `UninitializedPropertyAccessException` → app crash. The direct path and the lifecycle-callback
+  path now wait until the fragment's item actually exists (bounded 100 ms × 30 retry), copy the
+  audio format best-effort with `runCatching`, and deliver the item exactly once. Tab switching
+  (`updateWhenSwitching`) is guarded the same way.
+
 > # 1.9.1.4-clonew50 (2026-12)
 
 # clonew50 fixes

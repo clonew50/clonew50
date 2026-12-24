@@ -52,9 +52,11 @@ class DownloadFragmentAdapter (
     }
 
     fun updateWhenSwitching(currentViewPagerItem : Int) {
-        val prevDownloadItem = getDownloadItem(
-            if (currentViewPagerItem == 1) 0 else 1
-        )
+        // w50: the fragment's downloadItem is assigned asynchronously inside onViewCreated;
+        // switching tabs before it is ready would crash with UninitializedPropertyAccessException.
+        val prevDownloadItem = runCatching {
+            getDownloadItem(if (currentViewPagerItem == 1) 0 else 1)
+        }.getOrNull() ?: return
         setTitleAuthor(prevDownloadItem.title, prevDownloadItem.author)
 
         when(currentViewPagerItem){
