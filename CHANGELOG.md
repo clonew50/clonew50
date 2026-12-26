@@ -1,5 +1,26 @@
 # YTDLnis Changelog
 
+> # 1.9.1.7-clonew50 (2026-12)
+
+# clonew50 anime cut scenes + update-repo fix
+
+- **Anime cut scenes — 65 new variants (87 total)**: a shared anime vector-FX toolkit
+  (`AnimeFx`: speed lines, energy beams, slash arcs, magic circles, auras, flames, sparks,
+  shockwaves, petals, shards) now powers new packs for every action:
+  - 12 anime snatch scenes, 8 giant anime whole-list scenes (meteor strike, demon mask roar,
+    susanoo cleave, divine tornado, dragon breath, shadow legion, celestial seal, thunder
+    judgment);
+  - 12 anime slice scenes (water wheel, thunder flash, crimson barrage, three-sword, ice shatter,
+    getsuga wave, lightning lance, black-world slash, reaper scythe, air flick, flame arc, light
+    spears);
+  - 10 anime celebration scenes, 5 pause scenes, 5 resume scenes and 5 copy scenes.
+  - Every variant is a distinct attacker/motion/palette; counters rotate across classic + anime
+    packs so consecutive actions never repeat.
+- **App update repository fixed**: version tags such as `v1.9.1.7-clonew50` failed `parseVersion`
+  (the suffix made the parse invalid) so update checks never found a newer release. The parser
+  now strips `-`/`_` suffixes before comparing. APK asset selection now prefers the device ABI or
+  a `universal` APK and ignores non-APK assets; unknown content length no longer breaks progress.
+
 > # 1.9.1.6-clonew50 (2026-12)
 
 # clonew50 cut scenes

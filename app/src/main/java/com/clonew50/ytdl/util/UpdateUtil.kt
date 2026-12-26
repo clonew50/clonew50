@@ -57,8 +57,12 @@ class UpdateUtil(var context: Context) {
         }
     }
 
-    private fun parseVersion(tag: String): List<Int>? =
-        tag.removePrefix("v").replace("-beta", "").split(".").map { it.toIntOrNull() ?: return null }
+    private fun parseVersion(tag: String): List<Int>? {
+        // our release tags look like "v1.9.1.6-clonew50", so drop any suffix after the version core
+        val core = tag.trim().removePrefix("v").substringBefore("-").substringBefore("_")
+        if (core.isBlank()) return null
+        return core.split(".").map { it.toIntOrNull() ?: return null }
+    }
 
     /** Part by part, so 1.10.0 is newer than 1.9.1.1, and 1.9.1 equals 1.9.1.0 */
     private fun compareVersions(a: List<Int>, b: List<Int>): Int {
@@ -178,11 +182,16 @@ class UpdateUtil(var context: Context) {
     suspend fun downloadReleaseApk(release: GithubRelease, onProgress: (Long) -> Unit) : Result<File> {
         return withContext(Dispatchers.IO) {
             try {
-                val releaseVersion = release.assets.firstOrNull {
-                    it.name.contains(Build.SUPPORTED_ABIS[0])
-                    && !it.name.contains("fdroid")
-                    && !it.name.contains("izzy")
-                }!!
+                val apkAssets = release.assets.filter {
+                    it.name.endsWith(".apk", true)
+                        && !it.name.contains("fdroid", true)
+                        && !it.name.contains("izzy", true)
+                }
+                val abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "universal"
+                val releaseVersion = apkAssets.firstOrNull { it.name.contains(abi) }
+                    ?: apkAssets.firstOrNull { it.name.contains("universal") }
+                    ?: apkAssets.firstOrNull()
+                    ?: return@withContext Result.failure(Throwable("No compatible APK found in ${release.tag_name}"))
                 File(FileUtil.getDefaultApksPath()).mkdirs()
                 val tempApk = File(FileUtil.getDefaultApksPath(), "${releaseVersion.browser_download_url.split("/").last()}")
 
@@ -212,7 +221,7 @@ class UpdateUtil(var context: Context) {
                             bytesDownloaded += bytesRead
 
                             // Calculate percentage
-                            val progress = ((bytesDownloaded * 100) / totalBytes)
+                            val progress = if (totalBytes > 0L) ((bytesDownloaded * 100) / totalBytes) else -1L
                             onProgress(progress)
                         }
                     }

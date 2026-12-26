@@ -234,10 +234,17 @@ object CutSceneFx {
         if (snap == null || snap.bitmap == null || ov == null) {
             restore(anchor); runCatching(action); onFinished?.invoke(); return
         }
-        val idx = next(snatchCounter, SnatchScenes.count)
-        val effect = SnatchScenes.create(idx, act, snap, action) {
-            restore(anchor)
-            onFinished?.invoke()
+        val idx = next(snatchCounter, SnatchScenes.count + AnimeSnatchScenes.count)
+        val effect = if (idx < SnatchScenes.count) {
+            SnatchScenes.create(idx, act, snap, action) {
+                restore(anchor)
+                onFinished?.invoke()
+            }
+        } else {
+            AnimeSnatchScenes.create(idx - SnatchScenes.count, act, snap, action) {
+                restore(anchor)
+                onFinished?.invoke()
+            }
         }
         ov.enqueue(effect)
     }
@@ -251,10 +258,17 @@ object CutSceneFx {
         if (snap == null || snap.bitmap == null || ov == null) {
             restore(area); runCatching(action); onFinished?.invoke(); return
         }
-        val idx = next(areaSnatchCounter, AreaScenes.count)
-        val effect = AreaScenes.create(idx, act, snap, action) {
-            restore(area)
-            onFinished?.invoke()
+        val idx = next(areaSnatchCounter, AreaScenes.count + AnimeAreaScenes.count)
+        val effect = if (idx < AreaScenes.count) {
+            AreaScenes.create(idx, act, snap, action) {
+                restore(area)
+                onFinished?.invoke()
+            }
+        } else {
+            AnimeAreaScenes.create(idx - AreaScenes.count, act, snap, action) {
+                restore(area)
+                onFinished?.invoke()
+            }
         }
         ov.enqueue(effect)
     }
@@ -268,10 +282,17 @@ object CutSceneFx {
         if (snap == null || snap.bitmap == null || ov == null) {
             restore(anchor); runCatching(action); onFinished?.invoke(); return
         }
-        val idx = next(sliceCounter, SliceScenes.count)
-        val effect = SliceScenes.create(idx, act, snap, action) {
-            restore(anchor)
-            onFinished?.invoke()
+        val idx = next(sliceCounter, SliceScenes.count + AnimeSliceScenes.count)
+        val effect = if (idx < SliceScenes.count) {
+            SliceScenes.create(idx, act, snap, action) {
+                restore(anchor)
+                onFinished?.invoke()
+            }
+        } else {
+            AnimeSliceScenes.create(idx - SliceScenes.count, act, snap, action) {
+                restore(anchor)
+                onFinished?.invoke()
+            }
         }
         ov.enqueue(effect)
     }
@@ -282,8 +303,10 @@ object CutSceneFx {
         val snap = if (anchor != null) capture(act, anchor, windowRoot) else null
         val ov = overlayOf(rootOf(act, windowRoot))
         if (ov == null) { snap?.recycle(); return }
-        val idx = next(celebrateCounter, SparkScenes.count)
-        ov.enqueue(SparkScenes.celebrate(idx, act, snap))
+        val idx = next(celebrateCounter, SparkScenes.count + AnimeSparkScenes.celebrateCount)
+        val effect = if (idx < SparkScenes.count) SparkScenes.celebrate(idx, act, snap)
+        else AnimeSparkScenes.celebrate(idx - SparkScenes.count, act, snap)
+        ov.enqueue(effect)
         if (snap != null && snap.bitmap != null) {
             // leave the original untouched: SparkScenes only reads the snapshot
         }
@@ -293,20 +316,29 @@ object CutSceneFx {
         val act = activity ?: return
         val snap = anchor?.let { capture(act, it, windowRoot) } ?: return
         val ov = overlayOf(rootOf(act, windowRoot)) ?: return
-        ov.enqueue(SparkScenes.pause(next(pauseCounter, 2), act, snap))
+        val idx = next(pauseCounter, 2 + AnimeSparkScenes.pauseCount)
+        val effect = if (idx < 2) SparkScenes.pause(idx, act, snap)
+        else AnimeSparkScenes.pause(idx - 2, act, snap)
+        ov.enqueue(effect)
     }
 
     fun resumeFx(activity: Activity?, anchor: View?, windowRoot: ViewGroup? = null) {
         val act = activity ?: return
         val snap = anchor?.let { capture(act, it, windowRoot) } ?: return
         val ov = overlayOf(rootOf(act, windowRoot)) ?: return
-        ov.enqueue(SparkScenes.resume(next(resumeCounter, 2), act, snap))
+        val idx = next(resumeCounter, 2 + AnimeSparkScenes.resumeCount)
+        val effect = if (idx < 2) SparkScenes.resume(idx, act, snap)
+        else AnimeSparkScenes.resume(idx - 2, act, snap)
+        ov.enqueue(effect)
     }
 
     fun copyFx(activity: Activity?, anchor: View?, windowRoot: ViewGroup? = null) {
         val act = activity ?: return
         val snap = anchor?.let { capture(act, it, windowRoot) } ?: return
         val ov = overlayOf(rootOf(act, windowRoot)) ?: return
-        ov.enqueue(SparkScenes.copy(next(copyCounter, 3), act, snap))
+        val idx = next(copyCounter, 3 + AnimeSparkScenes.copyCount)
+        val effect = if (idx < 3) SparkScenes.copy(idx, act, snap)
+        else AnimeSparkScenes.copy(idx - 3, act, snap)
+        ov.enqueue(effect)
     }
 }

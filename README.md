@@ -138,14 +138,21 @@ Want to tweak the feel? Every duration and offset is a constant in
 Every destructive or rewarding action plays a full-screen, non-touchable overlay scene that
 grabs a live snapshot of the card and animates it away while the real action runs mid-scene:
 
-- **Delete** (single, swipe or multi-select) → a creature or machine snatches the card off screen:
-  8 single-card variants (kraken, dire wolf, wraith vortex, UFO, spider, rex, tidal wave, mecha crane)
-  and 3 whole-list variants (kaiju stomp, black-hole collapse, orbital grid).
-- **Cancel** (queued, running or selected) → blades, lasers, saws or shurikens slice the card into
-  pieces: 8 variants (katana, dual blades, laser horizon, lightsaber, chainsaw, giant scissors,
-  shuriken, battle axe).
-- **Download started / scheduled** → 4 celebration bursts (shock burst, fireworks, lightning, portal).
-- **Pause / resume / copy** → stasis and thaw effects, and holographic scan effects when a URL is copied.
+- **Delete** (single, swipe or multi-select) → 8 classic snatch scenes (kraken, dire wolf, wraith
+  vortex, UFO, spider, rex, tidal wave, mecha crane) + 12 anime snatch scenes (shadow dash, titan
+  hand, spirit fox, mecha arm, energy dragon, shadow hands, rasengan vortex, kamui spiral, raikiri
+  claw, chain yank, paper seal, wind tornado) + 8 giant whole-list anime scenes (meteor strike,
+  demon mask roar, susanoo cleave, divine tornado, dragon breath, shadow legion, celestial seal,
+  thunder judgment).
+- **Cancel** (queued, running or selected) → 8 classic slice scenes (katana, dual blades, laser
+  horizon, lightsaber, chainsaw, giant scissors, shuriken, battle axe) + 12 anime slice scenes
+  (water wheel, thunder flash, crimson barrage, three-sword, ice shatter, getsuga wave, lightning
+  lance, black-world slash, reaper scythe, air flick, flame arc, light spears).
+- **Download started / scheduled** → 4 classic bursts + 10 anime power-up scenes (power aura,
+  cherry-blossom storm, haki burst, chakra flare, summoning circle, spirit fireworks, speed star,
+  thunder god, ember crown, spirit bolt).
+- **Pause / resume / copy** → 2 classic + 5 anime stasis/awaken effects each and 3 classic + 5
+  anime clone/copy scenes.
 
 Scenes rotate through variants so consecutive actions never repeat, and live in
 [`util/cutscene/`](app/src/main/java/com/clonew50/ytdl/util/cutscene/).
