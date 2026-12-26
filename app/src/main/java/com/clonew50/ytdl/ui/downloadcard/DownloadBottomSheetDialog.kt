@@ -44,6 +44,7 @@ import com.clonew50.ytdl.database.viewmodel.ResultViewModel
 import com.clonew50.ytdl.receiver.ShareActivity
 import com.clonew50.ytdl.ui.BaseActivity
 import com.clonew50.ytdl.ui.more.cookies.WebViewActivity
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.UiUtil
 import com.facebook.shimmer.ShimmerFrameLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -352,6 +353,7 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
 
                             withContext(Dispatchers.Main){
                                 handleDuplicatesAndDismiss(result.duplicateDownloadIDs)
+                                CutSceneFx.celebrate(requireActivity(), null, dialogRoot())
                             }
                         }
                     })
@@ -367,6 +369,7 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
 
                         withContext(Dispatchers.Main){
                             handleDuplicatesAndDismiss(result.duplicateDownloadIDs)
+                            CutSceneFx.celebrate(requireActivity(), null, dialogRoot())
                         }
                     }
                 }
@@ -393,6 +396,7 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
                             }
                             withContext(Dispatchers.Main){
                                 handleDuplicatesAndDismiss(result.duplicateDownloadIDs)
+                                CutSceneFx.celebrate(requireActivity(), null, dialogRoot())
                             }
                         }
                     })
@@ -401,6 +405,7 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
                         downloadViewModel.queueDownloads(listOf(item), ignoreDuplicates)
                     }
                     handleDuplicatesAndDismiss(result.duplicateDownloadIDs)
+                    CutSceneFx.celebrate(requireActivity(), null, dialogRoot())
                 }
             }
         }
@@ -707,6 +712,9 @@ class DownloadBottomSheetDialog : BottomSheetDialogFragment() {
             super.onDismiss(dialog)
         }
     }
+
+    private fun dialogRoot(): ViewGroup? =
+        runCatching { requireDialog().window?.decorView as? ViewGroup }.getOrNull()
 
     private fun handleDuplicatesAndDismiss(res: List<DownloadViewModel.AlreadyExistsIDs>) {
         if (activity is ShareActivity && res.isNotEmpty()) {

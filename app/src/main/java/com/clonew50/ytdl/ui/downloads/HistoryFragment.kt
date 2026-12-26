@@ -43,6 +43,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.MainActivity
 import com.clonew50.ytdl.R
 import com.clonew50.ytdl.util.AnimationUtil
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.database.DBManager.SORTING
 import com.clonew50.ytdl.database.enums.DownloadType
 import com.clonew50.ytdl.database.repository.HistoryRepository
@@ -340,6 +341,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                         }
 
                         UiUtil.copyToClipboard(urls.distinct().joinToString("\n"), requireActivity())
+                        CutSceneFx.copyFx(requireActivity(), recyclerView.getChildAt(0))
                     }
                 }
                 R.id.filters -> {
@@ -507,7 +509,9 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
 
             UiUtil.showHistoryItemDetailsCard(item, requireActivity(), filePresent, sharedPreferences,
                 removeItem = { it, deleteFile ->
-                    historyViewModel.delete(it, deleteFile)
+                    CutSceneFx.snatch(requireActivity(), CutSceneFx.findByTag(recyclerView, it.id.toString())) {
+                        historyViewModel.delete(it, deleteFile)
+                    }
                 },
                 redownloadItem = {
                     val downloadItem = downloadViewModel.createDownloadItemFromHistory(it)
@@ -615,12 +619,14 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                     ) { _: DialogInterface?, _: Int, b: Boolean -> deleteFile[0] = b }
                     deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
                     deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
-                        lifecycleScope.launch {
-                            val selectedObjects = getSelectedIDs()
-                            historyAdapter.clearCheckedItems()
-                            historyViewModel.deleteAllWithIDs(selectedObjects, deleteFile[0])
-                            actionMode?.finish()
-                        }
+                        CutSceneFx.snatchArea(requireActivity(), recyclerView, action = {
+                            lifecycleScope.launch {
+                                val selectedObjects = getSelectedIDs()
+                                historyAdapter.clearCheckedItems()
+                                historyViewModel.deleteAllWithIDs(selectedObjects, deleteFile[0])
+                                actionMode?.finish()
+                            }
+                        })
                     }
                     deleteDialog.show()
                     true
@@ -646,6 +652,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                         }
 
                         UiUtil.copyToClipboard(urls.distinct().joinToString("\n"), requireActivity())
+                        CutSceneFx.copyFx(requireActivity(), recyclerView.getChildAt(0))
                         historyAdapter.clearCheckedItems()
                         actionMode?.finish()
                     }
@@ -743,16 +750,18 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
                             deletedItem?.apply {
                                 UiUtil.showRemoveHistoryItemDialog(deletedItem, requireActivity(),
                                     delete = { item, deleteFile ->
-                                        lifecycleScope.launch {
-                                            withContext(Dispatchers.IO){
-                                                historyViewModel.delete(item, deleteFile)
-                                            }
+                                        CutSceneFx.snatch(requireActivity(), CutSceneFx.findByTag(recyclerView, item.id.toString())) {
+                                            lifecycleScope.launch {
+                                                withContext(Dispatchers.IO){
+                                                    historyViewModel.delete(item, deleteFile)
+                                                }
 
-                                            if (!deleteFile){
-                                                Snackbar.make(recyclerView, getString(R.string.you_are_going_to_delete) + ": " + deletedItem.title, Snackbar.LENGTH_INDEFINITE)
-                                                    .setAction(getString(R.string.undo)) {
-                                                        historyViewModel.insert(deletedItem)
-                                                    }.show()
+                                                if (!deleteFile){
+                                                    Snackbar.make(recyclerView, getString(R.string.you_are_going_to_delete) + ": " + deletedItem.title, Snackbar.LENGTH_INDEFINITE)
+                                                        .setAction(getString(R.string.undo)) {
+                                                            historyViewModel.insert(deletedItem)
+                                                        }.show()
+                                                }
                                             }
                                         }
                                     }

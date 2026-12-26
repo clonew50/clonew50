@@ -1,5 +1,16 @@
 # YTDLnis Changelog
 
+> # 1.9.1.6-clonew50 (2026-12)
+
+# clonew50 cut scenes
+
+- **Delete = snatch cut scenes**: deleting a single item plays one of 8 different creature/machine scenes (kraken abyss, dire-wolf swipe, wraith vortex, UFO abduction, spider yank, rex chomp, tidal wave, mecha crane) that grapples the card and drags it away; multi-delete plays one of 3 large area scenes (kaiju stomp, black-hole collapse, orbital grid).
+- **Cancel = slice cut scenes**: cancelling a queued, running or selected download slices the card into pieces with one of 8 different weapons (katana, dual blades, laser horizon, lightsaber cleave, chainsaw rip, giant scissors, shuriken shred, battle-axe drop).
+- **Download started / scheduled**: 4 short celebration bursts (shock burst, fireworks, lightning strike, energy portal).
+- **Pause / resume / copy**: 2 stasis and 2 thaw scenes for pause/resume, and 3 holographic scan scenes when a link/URL is copied.
+- Scenes never repeat the previous variant, play over the real UI as non-touchable overlays, run the actual action mid-scene and restore the card afterwards.
+- Wired everywhere: Saved, Cancelled, Errored, Scheduled, Queued, Active and History tabs (delete, multi-delete, swipe-delete, cancel, pause, resume, copy), download bottom sheet, result-card details dialog and queue adapter.
+
 > # 1.9.1.5-clonew50 (2026-12)
 
 # clonew50 fixes

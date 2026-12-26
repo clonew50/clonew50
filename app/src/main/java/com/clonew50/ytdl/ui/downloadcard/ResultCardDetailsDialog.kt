@@ -56,6 +56,7 @@ import com.clonew50.ytdl.database.viewmodel.YTDLPViewModel
 import com.clonew50.ytdl.ui.adapter.ActiveDownloadMinifiedAdapter
 import com.clonew50.ytdl.ui.adapter.GenericDownloadAdapter
 import com.clonew50.ytdl.util.Extensions.setFullScreen
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.NotificationUtil
 import com.clonew50.ytdl.util.UiUtil
 import com.clonew50.ytdl.util.VideoPlayerUtil
@@ -412,18 +413,23 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
             deleteDialog.setTitle(getString(R.string.you_are_going_to_delete) + " \"" + item.title + "\"!")
             deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
-                item.status = DownloadRepository.Status.Cancelled.toString()
-                lifecycleScope.launch(Dispatchers.IO){
-                    downloadViewModel.updateDownload(item)
-                }
+                val root = runCatching { requireDialog().window?.decorView as? ViewGroup }.getOrNull()
+                val queuedRecycler = view?.findViewById<RecyclerView>(R.id.queued_recycler)
+                val anchor = CutSceneFx.findByTag(queuedRecycler, id.toString()) ?: queuedRecycler?.getChildAt(0)
+                CutSceneFx.slice(requireActivity(), anchor, root) {
+                    item.status = DownloadRepository.Status.Cancelled.toString()
+                    lifecycleScope.launch(Dispatchers.IO){
+                        downloadViewModel.updateDownload(item)
+                    }
 
-                Snackbar.make(requireView().rootView, getString(R.string.cancelled) + ": " + item.title, Snackbar.LENGTH_LONG)
-                    .setAction(getString(R.string.undo)) {
-                        lifecycleScope.launch(Dispatchers.IO) {
-                            downloadViewModel.deleteDownload(item.id)
-                            downloadViewModel.queueDownloads(listOf(item))
-                        }
-                    }.show()
+                    Snackbar.make(requireView().rootView, getString(R.string.cancelled) + ": " + item.title, Snackbar.LENGTH_LONG)
+                        .setAction(getString(R.string.undo)) {
+                            lifecycleScope.launch(Dispatchers.IO) {
+                                downloadViewModel.deleteDownload(item.id)
+                                downloadViewModel.queueDownloads(listOf(item))
+                            }
+                        }.show()
+                }
             }
             deleteDialog.show()
         }
@@ -534,15 +540,26 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
 
     override fun onCardSelect(isChecked: Boolean, position: Int) {}
 
+    private fun dialogRoot(): ViewGroup? =
+        runCatching { requireDialog().window?.decorView as? ViewGroup }.getOrNull()
+
+    private fun runningAnchor(itemID: Long): View? {
+        val rv = view?.findViewById<RecyclerView>(R.id.running_recycler) ?: return null
+        return CutSceneFx.findByTag(rv, "$itemID##card") ?: rv.getChildAt(0)
+    }
+
     override fun onCancelClick(itemID: Long) {
-        lifecycleScope.launch {
-            withContext(Dispatchers.IO){
-                downloadViewModel.cancelDownload(itemID)
+        CutSceneFx.slice(requireActivity(), runningAnchor(itemID), dialogRoot()) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO){
+                    downloadViewModel.cancelDownload(itemID)
+                }
             }
         }
     }
 
     override fun onPauseClick(itemID: Long, position: Int) {
+        CutSceneFx.pauseFx(requireActivity(), runningAnchor(itemID), dialogRoot())
         lifecycleScope.launch {
             withContext(Dispatchers.IO){
                 downloadViewModel.pauseDownload(itemID)
@@ -552,6 +569,7 @@ class ResultCardDetailsDialog : BottomSheetDialogFragment(), GenericDownloadAdap
     }
 
     override fun onResumeClick(itemID: Long, position: Int) {
+        CutSceneFx.resumeFx(requireActivity(), runningAnchor(itemID), dialogRoot())
         downloadViewModel.resumeDownload(itemID)
     }
 

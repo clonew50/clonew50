@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.work.WorkManager
 import com.clonew50.ytdl.R
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.database.models.DownloadItem
 import com.clonew50.ytdl.database.viewmodel.DownloadViewModel
@@ -130,9 +131,11 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
 
 
     override fun onCancelClick(itemID: Long) {
-        lifecycleScope.launch {
-            withContext(Dispatchers.IO){
-                downloadViewModel.cancelDownload(itemID)
+        CutSceneFx.slice(requireActivity(), CutSceneFx.findByTag(activeRecyclerView, "$itemID##card")) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO){
+                    downloadViewModel.cancelDownload(itemID)
+                }
             }
         }
     }
@@ -149,6 +152,7 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
     }
 
     override fun onPauseClick(itemID: Long) {
+        CutSceneFx.pauseFx(requireActivity(), CutSceneFx.findByTag(activeRecyclerView, "$itemID##card"))
         lifecycleScope.launch {
             withContext(Dispatchers.IO){
                 downloadViewModel.pauseDownload(itemID)
@@ -157,6 +161,7 @@ class ActiveDownloadsFragment : Fragment(), ActiveDownloadAdapter.OnItemClickLis
     }
 
     override fun onResumeClick(itemID: Long) {
+        CutSceneFx.resumeFx(requireActivity(), CutSceneFx.findByTag(activeRecyclerView, "$itemID##card"))
         downloadViewModel.resumeDownload(itemID)
         //activeRecyclerView.smoothScrollToPosition(0)
     }

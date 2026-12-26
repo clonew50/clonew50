@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.R
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.database.enums.DownloadType
 import com.clonew50.ytdl.database.models.DownloadItemSimple
@@ -171,6 +172,7 @@ class QueuedDownloadAdapter(onItemClickListener: OnItemClickListener, activity: 
                     }
                     R.id.copy_url -> {
                         UiUtil.copyLinkToClipBoard(activity, item.url)
+                        CutSceneFx.copyFx(activity, card)
                         popup.dismiss()
                     }
                 }

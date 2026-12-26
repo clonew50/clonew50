@@ -29,6 +29,7 @@ import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.R
 import com.clonew50.ytdl.database.models.DownloadItem
@@ -148,6 +149,7 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
                                 downloadViewModel.getURLsByStatus(listOf(DownloadRepository.Status.Saved))
                             }
                             UiUtil.copyToClipboard(urls.joinToString("\n"), requireActivity())
+                            CutSceneFx.copyFx(requireActivity(), savedRecyclerView.getChildAt(0))
                         }
                     }
                 }
@@ -245,7 +247,9 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
         deleteDialog.setTitle(getString(R.string.you_are_going_to_delete) + " \"" + item.title + "\"!")
         deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
         deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
-            downloadViewModel.deleteDownload(item.id)
+            CutSceneFx.snatch(requireActivity(), CutSceneFx.findByTag(savedRecyclerView, item.id.toString())) {
+                downloadViewModel.deleteDownload(item.id)
+            }
         }
         deleteDialog.show()
     }
@@ -291,14 +295,16 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
                     deleteDialog.setTitle(getString(R.string.you_are_going_to_delete_multiple_items))
                     deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
                     deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
-                        lifecycleScope.launch {
-                            val selectedObjects = getSelectedIDs()
-                            adapter.clearCheckedItems()
-                            for (id in selectedObjects){
-                                downloadViewModel.deleteDownload(id)
+                        CutSceneFx.snatchArea(requireActivity(), savedRecyclerView, action = {
+                            lifecycleScope.launch {
+                                val selectedObjects = getSelectedIDs()
+                                adapter.clearCheckedItems()
+                                for (id in selectedObjects){
+                                    downloadViewModel.deleteDownload(id)
+                                }
+                                actionMode?.finish()
                             }
-                            actionMode?.finish()
-                        }
+                        })
                     }
                     deleteDialog.show()
                     true
@@ -358,6 +364,7 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
                             downloadViewModel.getURLsByIds(selectedObjects)
                         }
                         UiUtil.copyToClipboard(urls.joinToString("\n"), requireActivity())
+                            CutSceneFx.copyFx(requireActivity(), savedRecyclerView.getChildAt(0))
                         actionMode?.finish()
                     }
                     true
@@ -402,7 +409,9 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
                             val deletedItem = withContext(Dispatchers.IO){
                                 downloadViewModel.getItemByID(itemID)
                             }
-                            downloadViewModel.deleteDownload(deletedItem.id)
+                            CutSceneFx.snatch(requireActivity(), CutSceneFx.findByTag(savedRecyclerView, deletedItem.id.toString())) {
+                                downloadViewModel.deleteDownload(deletedItem.id)
+                            }
                             Snackbar.make(savedRecyclerView, getString(R.string.you_are_going_to_delete) + ": " + deletedItem.title.ifEmpty { deletedItem.url }, Snackbar.LENGTH_INDEFINITE)
                                 .setAction(getString(R.string.undo)) {
                                     downloadViewModel.insert(deletedItem)

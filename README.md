@@ -133,6 +133,23 @@ Want to tweak the feel? Every duration and offset is a constant in
 [`res/anim`](app/src/main/res/anim); the previews can be regenerated with
 `python3 docs/animations/generate_previews.py`.
 
+## 🎬 Cut scenes
+
+Every destructive or rewarding action plays a full-screen, non-touchable overlay scene that
+grabs a live snapshot of the card and animates it away while the real action runs mid-scene:
+
+- **Delete** (single, swipe or multi-select) → a creature or machine snatches the card off screen:
+  8 single-card variants (kraken, dire wolf, wraith vortex, UFO, spider, rex, tidal wave, mecha crane)
+  and 3 whole-list variants (kaiju stomp, black-hole collapse, orbital grid).
+- **Cancel** (queued, running or selected) → blades, lasers, saws or shurikens slice the card into
+  pieces: 8 variants (katana, dual blades, laser horizon, lightsaber, chainsaw, giant scissors,
+  shuriken, battle axe).
+- **Download started / scheduled** → 4 celebration bursts (shock burst, fireworks, lightning, portal).
+- **Pause / resume / copy** → stasis and thaw effects, and holographic scan effects when a URL is copied.
+
+Scenes rotate through variants so consecutive actions never repeat, and live in
+[`util/cutscene/`](app/src/main/java/com/clonew50/ytdl/util/cutscene/).
+
 ## 💡 Features
 
 ### ⬇️ Downloading

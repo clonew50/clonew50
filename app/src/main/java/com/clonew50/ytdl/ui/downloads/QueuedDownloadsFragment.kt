@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.R
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.database.models.DownloadItem
 import com.clonew50.ytdl.database.repository.DownloadRepository
@@ -153,8 +154,10 @@ class QueuedDownloadsFragment : Fragment(), QueuedDownloadAdapter.OnItemClickLis
             deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
             deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
                 item.status = DownloadRepository.Status.Cancelled.toString()
-                lifecycleScope.launch(Dispatchers.IO){
-                    downloadViewModel.updateDownload(item)
+                CutSceneFx.snatch(requireActivity(), CutSceneFx.findByTag(queuedRecyclerView, item.id.toString())) {
+                    lifecycleScope.launch(Dispatchers.IO){
+                        downloadViewModel.updateDownload(item)
+                    }
                 }
 
                 Snackbar.make(queuedRecyclerView, getString(R.string.cancelled) + ": " + item.title.ifEmpty { item.url }, Snackbar.LENGTH_INDEFINITE)
@@ -209,16 +212,17 @@ class QueuedDownloadsFragment : Fragment(), QueuedDownloadAdapter.OnItemClickLis
                     deleteDialog.setTitle(getString(R.string.you_are_going_to_delete_multiple_items))
                     deleteDialog.setNegativeButton(getString(R.string.cancel)) { dialogInterface: DialogInterface, _: Int -> dialogInterface.cancel() }
                     deleteDialog.setPositiveButton(getString(R.string.ok)) { _: DialogInterface?, _: Int ->
-                        lifecycleScope.launch {
-                            val selectedObjects = getSelectedIDs()
-                            adapter.clearCheckedItems()
-                            for (id in selectedObjects){
-                                downloadViewModel.cancelDownloadOnly(id)
+                        CutSceneFx.snatchArea(requireActivity(), queuedRecyclerView, action = {
+                            lifecycleScope.launch {
+                                val selectedObjects = getSelectedIDs()
+                                adapter.clearCheckedItems()
+                                for (id in selectedObjects){
+                                    downloadViewModel.cancelDownloadOnly(id)
+                                }
+                                downloadViewModel.deleteAllWithID(selectedObjects)
+                                actionMode?.finish()
                             }
-                            downloadViewModel.deleteAllWithID(selectedObjects)
-                            actionMode?.finish()
-                        }
-
+                        })
                     }
                     deleteDialog.show()
                     true
@@ -264,6 +268,7 @@ class QueuedDownloadsFragment : Fragment(), QueuedDownloadAdapter.OnItemClickLis
                             downloadViewModel.getURLsByIds(selectedObjects)
                         }
                         UiUtil.copyToClipboard(urls.joinToString("\n"), requireActivity())
+                            CutSceneFx.copyFx(requireActivity(), queuedRecyclerView.getChildAt(0))
                         actionMode?.finish()
                     }
                     true
@@ -525,9 +530,11 @@ class QueuedDownloadsFragment : Fragment(), QueuedDownloadAdapter.OnItemClickLis
     }
 
     private fun cancelDownload(itemID: Long){
-        lifecycleScope.launch {
-            withContext(Dispatchers.IO){
-                downloadViewModel.cancelDownload(itemID)
+        CutSceneFx.slice(requireActivity(), CutSceneFx.findByTag(queuedRecyclerView, itemID.toString())) {
+            lifecycleScope.launch {
+                withContext(Dispatchers.IO){
+                    downloadViewModel.cancelDownload(itemID)
+                }
             }
         }
     }

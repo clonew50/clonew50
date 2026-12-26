@@ -51,6 +51,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.MainActivity
 import com.clonew50.ytdl.R
+import com.clonew50.ytdl.util.cutscene.CutSceneFx
 import com.clonew50.ytdl.util.AnimationUtil
 import com.clonew50.ytdl.database.enums.DownloadType
 import com.clonew50.ytdl.database.models.ResultItem
@@ -456,6 +457,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                     showClipboardFab = this.isNotEmpty()
                     clipboardFab?.isVisible = showClipboardFab
                     clipboardFab?.setOnClickListener {
+                        CutSceneFx.copyFx(activity, clipboardFab)
                         if (this.size == 1){
                             searchView?.setText(this.first())
                             showClipboardFab = false
@@ -588,6 +590,7 @@ class HomeFragment : Fragment(), HomeAdapter.OnItemClickListener, SearchSuggesti
                         }
 
                         UiUtil.copyToClipboard(urls.distinct().joinToString("\n"), requireActivity())
+                        CutSceneFx.copyFx(activity, recyclerView?.getChildAt(0))
                     }
                 }
                 R.id.delete_results -> {
