@@ -37,7 +37,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.paging.PagingData
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.MainActivity
@@ -50,6 +49,7 @@ import com.clonew50.ytdl.database.repository.HistoryRepository
 import com.clonew50.ytdl.database.viewmodel.DownloadCardViewModel
 import com.clonew50.ytdl.database.viewmodel.DownloadViewModel
 import com.clonew50.ytdl.database.viewmodel.HistoryViewModel
+import com.clonew50.ytdl.ui.adapter.SafeGridLayoutManager
 import com.clonew50.ytdl.ui.adapter.HistoryPaginatedAdapter
 import com.clonew50.ytdl.util.DragSelectTouchListener
 import com.clonew50.ytdl.util.Extensions.enableFastScroll
@@ -144,7 +144,7 @@ class HistoryFragment : Fragment(), HistoryPaginatedAdapter.OnItemClickListener{
             itemTouchHelper.attachToRecyclerView(recyclerView)
         }
 
-        recyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
+        recyclerView.layoutManager = SafeGridLayoutManager(requireContext(), resources.getInteger(R.integer.grid_size))
         noResults.isVisible = false
         historyViewModel = ViewModelProvider(this)[HistoryViewModel::class.java]
         recyclerView.adapter = historyAdapter

@@ -26,7 +26,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.util.cutscene.CutSceneFx
@@ -37,6 +36,7 @@ import com.clonew50.ytdl.database.repository.DownloadRepository
 import com.clonew50.ytdl.database.viewmodel.DownloadCardViewModel
 import com.clonew50.ytdl.database.viewmodel.DownloadViewModel
 import com.clonew50.ytdl.database.viewmodel.YTDLPViewModel
+import com.clonew50.ytdl.ui.adapter.SafeGridLayoutManager
 import com.clonew50.ytdl.ui.adapter.GenericDownloadAdapter
 import com.clonew50.ytdl.util.DragSelectTouchListener
 import com.clonew50.ytdl.util.Extensions.enableFastScroll
@@ -112,7 +112,7 @@ class SavedDownloadsFragment : Fragment(), GenericDownloadAdapter.OnItemClickLis
             val itemTouchHelper = ItemTouchHelper(simpleCallback)
             itemTouchHelper.attachToRecyclerView(savedRecyclerView)
         }
-        savedRecyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
+        savedRecyclerView.layoutManager = SafeGridLayoutManager(requireContext(), resources.getInteger(R.integer.grid_size))
 
 
         lifecycleScope.launch {

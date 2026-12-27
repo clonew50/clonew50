@@ -174,6 +174,9 @@ class DownloadWorker(
             if (hasDownloadDelay) {
                 concurrentDownloads = 1 - running.size
             }
+            // w50: when more downloads are running than the configured concurrency, the
+            // difference goes negative and List.take() throws IllegalArgumentException
+            concurrentDownloads = concurrentDownloads.coerceAtLeast(0)
 
             val eligibleDownloads = if (priorityItemIDs.isNotEmpty()) {
                 val tmp = priorityItemIDs.take(concurrentDownloads)

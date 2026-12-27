@@ -26,7 +26,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.clonew50.ytdl.util.cutscene.CutSceneFx
@@ -37,6 +36,7 @@ import com.clonew50.ytdl.database.repository.DownloadRepository
 import com.clonew50.ytdl.database.viewmodel.DownloadCardViewModel
 import com.clonew50.ytdl.database.viewmodel.DownloadViewModel
 import com.clonew50.ytdl.database.viewmodel.YTDLPViewModel
+import com.clonew50.ytdl.ui.adapter.SafeGridLayoutManager
 import com.clonew50.ytdl.ui.adapter.ScheduledDownloadAdapter
 import com.clonew50.ytdl.util.DragSelectTouchListener
 import com.clonew50.ytdl.util.Extensions.enableFastScroll
@@ -101,6 +101,10 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
         scheduledRecyclerView = view.findViewById(R.id.download_recyclerview)
         scheduledRecyclerView.forceFastScrollMode()
         scheduledRecyclerView.adapter = adapter
+        // w50: this list is paged inside a wrap_content RecyclerView. With 10+ scheduled items the
+        // shrink between pages made GridLayoutManager throw "Inconsistency detected" from the layout
+        // pass and killed the app, so use the crash-guarded layout manager (same as the queued tab)
+        scheduledRecyclerView.layoutManager = SafeGridLayoutManager(requireContext(), resources.getInteger(R.integer.grid_size))
         AnimationUtil.installListEntrance(scheduledRecyclerView)
         DragSelectTouchListener.attach(scheduledRecyclerView)
         scheduledRecyclerView.enableFastScroll()
@@ -108,7 +112,6 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
             val itemTouchHelper = ItemTouchHelper(simpleCallback)
             itemTouchHelper.attachToRecyclerView(scheduledRecyclerView)
         }
-        scheduledRecyclerView.layoutManager = GridLayoutManager(context, resources.getInteger(R.integer.grid_size))
 
 
         lifecycleScope.launch {
@@ -391,7 +394,9 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
             }
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
-                val itemID = viewHolder.itemView.tag.toString().toLong()
+                // w50: a placeholder row has no tag and a removed row reports NO_POSITION.
+                // The old toString().toLong() threw NumberFormatException on "null"
+                val itemID = viewHolder.itemView.tag?.toString()?.toLongOrNull() ?: return
                 val position = viewHolder.bindingAdapterPosition
                 when (direction) {
                     ItemTouchHelper.LEFT -> {
@@ -410,7 +415,9 @@ class ScheduledDownloadsFragment : Fragment(), ScheduledDownloadAdapter.OnItemCl
                     }
                     ItemTouchHelper.RIGHT -> {
                         onActionButtonClick(itemID)
-                        adapter.notifyItemChanged(position)
+                        if (position != RecyclerView.NO_POSITION && position in 0 until adapter.itemCount) {
+                            adapter.notifyItemChanged(position)
+                        }
                     }
                 }
             }

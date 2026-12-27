@@ -292,6 +292,9 @@ object Extensions {
         return format
     }
     fun View.popup(){
+        // w50: a recycled card can be bound many times per second while paging settles.
+        // Cancel the previous pop animator and reuse the view tag so animators never stack in the Choreographer queue
+        (getTag(R.id.popup_anim) as? ValueAnimator)?.cancel()
         val animator = ValueAnimator.ofFloat( 0.75f, 1f)
         animator.addUpdateListener { animation: ValueAnimator ->
             val value = animation.animatedValue as Float
@@ -300,6 +303,12 @@ object Extensions {
         }
         animator.interpolator = Extensions.CustomInterpolator()
         animator.setDuration(300)
+        animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+            override fun onAnimationEnd(animation: android.animation.Animator) {
+                if (getTag(R.id.popup_anim) === animation) setTag(R.id.popup_anim, null)
+            }
+        })
+        setTag(R.id.popup_anim, animator)
         animator.start()
     }
 

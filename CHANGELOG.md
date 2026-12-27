@@ -1,5 +1,27 @@
 # YTDLnis Changelog
 
+> # 1.9.1.8-clonew50 (2026-12)
+
+# clonew50 scheduled download list crash fix
+
+- **Crash with 10+ scheduled downloads fixed**: the scheduled tab is a paged list hosted in a
+  `wrap_content` RecyclerView. Once the list grew past a page and pages shrank/reordered during
+  scheduling edits, `GridLayoutManager` threw `Inconsistency detected. Invalid view holder adapter
+  position` / `IndexOutOfBoundsException` from the layout pass and killed the app. The scheduled
+  list now uses `SafeGridLayoutManager` (disables predictive item animations and skips stale
+  layout passes), the same guard the queued tab already had. The Saved, Cancelled, Errored and
+  History tabs were moved to the same safe layout manager for the same paging pattern.
+- **Card bind hardened**: placeholder rows now clear their swipe tags, thumbnail loading no
+  longer posts lambdas that touch recycled holders, card click/long-click read the live adapter
+  position, null/empty `format` fields are handled safely, and press feedback is attached once per
+  holder instead of on every page bind.
+- **Popup animation stacking stopped**: the shared `View.popup()` helper now cancels its previous
+  animator and reuses a view tag, so repeated binds cannot queue hundreds of leftover animators.
+- **Swipe callback guarded**: `onSwiped` parses ids with `toLongOrNull()` and skips
+  `notifyItemChanged` for `NO_POSITION` rows.
+- **Download worker guard**: `take(concurrentDownloads)` no longer receives a negative value when
+  more downloads are running than the configured concurrency limit.
+
 > # 1.9.1.7-clonew50 (2026-12)
 
 # clonew50 anime cut scenes + update-repo fix

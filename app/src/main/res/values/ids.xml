@@ -5,4 +5,6 @@
     <item name="build_in_animated" type="id" />
     <item name="pop_in_animated" type="id" />
     <item name="list_entrance_installed" type="id" />
+    <item name="popup_anim" type="id" />
+    <item name="press_initialized" type="id" />
 </resources>

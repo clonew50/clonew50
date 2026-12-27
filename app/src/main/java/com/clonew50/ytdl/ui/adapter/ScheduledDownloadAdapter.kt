@@ -3,8 +3,6 @@ package com.clonew50.ytdl.ui.adapter
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.SharedPreferences
-import android.os.Handler
-import android.os.Looper
 import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
@@ -62,28 +60,42 @@ class ScheduledDownloadAdapter(onItemClickListener: OnItemClickListener, activit
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
 
-        AnimationUtil.applyPressAnimations(holder.itemView)
         val item = getItem(position)
         val mainView = holder.mainView
         val card = mainView.findViewById<MaterialCardView>(R.id.download_card_view)
-        card.popup()
 
-        if (item == null) return
+        // w50: tags are what the swipe callback reads. Clear them for a placeholder row so a
+        // stale id from the recycled holder can never be used after paging removes the item
+        if (item == null) {
+            card.tag = null
+            holder.itemView.tag = null
+            return
+        }
         card.tag = item.id.toString()
         holder.itemView.tag = item.id.toString()
+
+        // w50: listener attachment is id-tagged inside AnimationUtil, so calling it once per
+        // holder is enough and avoids re-walking the subtree on every page bind
+        val pressTag = R.id.press_initialized
+        if (holder.itemView.getTag(pressTag) == null) {
+            AnimationUtil.applyPressAnimations(holder.itemView)
+            holder.itemView.setTag(pressTag, true)
+        }
+        card.popup()
 
         //Scheduled Time
         val time = mainView.findViewById<TextView>(R.id.scheduled_time)
         val calendar = Calendar.getInstance()
         calendar.timeInMillis = item.downloadStartTime
-        time!!.text = SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMyyyy - HHmm"), Locale.getDefault()).format(calendar.time)
+        time.text = SimpleDateFormat(DateFormat.getBestDateTimePattern(Locale.getDefault(), "ddMMMyyyy - HHmm"), Locale.getDefault()).format(calendar.time)
 
-        val uiHandler = Handler(Looper.getMainLooper())
         val thumbnail = card.findViewById<ImageView>(R.id.downloads_image_view)
 
         // THUMBNAIL ----------------------------------
-        val hideThumb = sharedPreferences.getStringSet("hide_thumbnails", emptySet())!!.contains("queue")
-        uiHandler.post { thumbnail.loadThumbnail(hideThumb, item.thumb) }
+        // w50: bind straight from here. Picasso cancels the old request when the view is rebound,
+        // while a posted lambda could run after the holder was recycled and load the wrong image
+        val hideThumb = sharedPreferences.getStringSet("hide_thumbnails", emptySet())?.contains("queue") == true
+        thumbnail.loadThumbnail(hideThumb, item.thumb)
 
         val duration = card.findViewById<TextView>(R.id.duration)
         duration.text = item.duration
@@ -93,7 +105,7 @@ class ScheduledDownloadAdapter(onItemClickListener: OnItemClickListener, activit
         val itemTitle = card.findViewById<TextView>(R.id.title)
         var title = item.title.ifEmpty { item.playlistTitle.ifEmpty { item.url } }
         if (title.length > 100) {
-            title = title.substring(0, 40) + "..."
+            title = title.take(40) + "..."
         }
         itemTitle.text = title
 
@@ -120,19 +132,29 @@ class ScheduledDownloadAdapter(onItemClickListener: OnItemClickListener, activit
             }
         }
 
+        // w50: an old scheduled row (or a partial DB migration) can hold a null format;
+        // the previous item.format.* reads crashed the binder thread
+        val format = runCatching { item.format }.getOrNull()
         val formatNote = card.findViewById<TextView>(R.id.format_note)
-        if (item.format.format_note == "?" || item.format.format_note == "") formatNote!!.visibility =
-            View.GONE
-        else formatNote!!.text = item.format.format_note.uppercase()
+        val formatNoteText = format?.format_note.orEmpty()
+        if (formatNoteText == "?" || formatNoteText.isEmpty()) {
+            formatNote.visibility = View.GONE
+        } else {
+            formatNote.visibility = View.VISIBLE
+            formatNote.text = formatNoteText.uppercase()
+        }
 
         val codec = card.findViewById<TextView>(R.id.codec)
+        val encoding = format?.encoding.orEmpty()
+        val vcodec = format?.vcodec.orEmpty()
+        val acodec = format?.acodec.orEmpty()
         val codecText =
-            if (item.format.encoding != "") {
-                item.format.encoding.uppercase()
-            }else if (item.format.vcodec != "none" && item.format.vcodec != ""){
-                item.format.vcodec.uppercase()
+            if (encoding.isNotEmpty() && encoding != "none") {
+                encoding.uppercase()
+            }else if (vcodec.isNotEmpty() && vcodec != "none"){
+                vcodec.uppercase()
             } else {
-                item.format.acodec.uppercase()
+                acodec.uppercase()
             }
         if (codecText == "" || codecText == "none"){
             codec.visibility = View.GONE
@@ -142,7 +164,8 @@ class ScheduledDownloadAdapter(onItemClickListener: OnItemClickListener, activit
         }
 
         val fileSize = card.findViewById<TextView>(R.id.file_size)
-        val fileSizeReadable = FileUtil.convertFileSize(item.format.filesize)
+        val filesize = runCatching { format?.filesize ?: -1L }.getOrElse { -1L }
+        val fileSizeReadable = FileUtil.convertFileSize(filesize)
         if (fileSizeReadable == "?") fileSize.visibility = View.GONE
         else fileSize.text = fileSizeReadable
 
@@ -163,16 +186,22 @@ class ScheduledDownloadAdapter(onItemClickListener: OnItemClickListener, activit
             card.isChecked = false
             card.strokeWidth = 0
         }
+        // w50: read the live adapter position at click time instead of the bind-time
+        // position, which is stale after inserts/removals at the top of the list
         card.setOnClickListener {
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnClickListener
             if (checkedItems.size > 0 || inverted) {
-                checkCard(card, item.id, position)
+                checkCard(card, item.id, pos)
             } else {
-                onItemClickListener.onCardClick(item.id, position)
+                onItemClickListener.onCardClick(item.id, pos)
             }
         }
 
         card.setOnLongClickListener {
-            checkCard(card, item.id, position)
+            val pos = holder.bindingAdapterPosition
+            if (pos == RecyclerView.NO_POSITION) return@setOnLongClickListener true
+            checkCard(card, item.id, pos)
             true
         }
 
